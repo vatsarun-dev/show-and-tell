@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARCADEVERSE — Play Now</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root{
+  --bg:#07080f;
+  --bg2:#0d0f1c;
+  --surface:#11142a;
+  --border:rgba(255,255,255,0.06);
+  --text:#e8e4ff;
+  --muted:rgba(232,228,255,0.35);
+  --accent:#ff2d6b;
+  --accent2:#00e5ff;
+  --accent3:#ffe135;
+  --glow-pink:0 0 40px rgba(255,45,107,0.25);
+  --glow-cyan:0 0 40px rgba(0,229,255,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════ */
+#cursor{
+  width:10px;height:10px;
+  background:var(--accent);
+  border-radius:50%;
+  position:fixed;z-index:9999;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:transform 0.05s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  width:32px;height:32px;
+  border:1.5px solid var(--accent2);
+  border-radius:50%;
+  position:fixed;z-index:9998;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:all 0.12s ease;
+  opacity:0.6;
+}
+
+/* ═══════════════════════════════════════════
+   NOISE OVERLAY
+═══════════════════════════════════════════ */
+.noise{
+  position:fixed;inset:0;z-index:1;
+  pointer-events:none;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5vw;height:64px;
+  background:rgba(7,8,15,0.7);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  opacity:0;
+}
+.nav-logo{
+  font-family:'Bebas Neue',cursive;
+  font-size:1.6rem;letter-spacing:0.12em;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  cursor:pointer;
+}
+.nav-links{
+  display:flex;gap:32px;list-style:none;
+}
+.nav-links a{
+  color:var(--muted);font-size:0.85rem;font-weight:600;
+  text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;
+  height:1px;background:var(--accent);transform:scaleX(0);
+  transition:transform 0.3s;
+}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-cta{
+  background:var(--accent);color:#fff;border:none;
+  padding:9px 22px;font-family:'Rajdhani',sans-serif;
+  font-size:0.85rem;font-weight:700;letter-spacing:0.08em;
+  cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:background 0.2s,transform 0.2s;
+}
+.nav-cta:hover{background:#ff1455;transform:scale(1.05);}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.nav-hamburger span{width:24px;height:2px;background:var(--text);display:block;transition:all 0.3s;}
+
+/* ═══════════════════════════════════════════
+   HERO SECTION
+═══════════════════════════════════════════ */
+#home{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;
+  padding:80px 8vw 60px;
+  position:relative;overflow:hidden;
+}
+
+/* Animated grid bg */
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,0.04) 1px,transparent 1px);
+  background-size:80px 80px;
+  animation:gridMove 20s linear infinite;
+  pointer-events:none;
+}
+@keyframes gridMove{from{transform:translateY(0)}to{transform:translateY(80px)}}
+
+/* Glowing orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none;}
+.orb-1{width:600px;height:600px;background:rgba(255,45,107,0.12);top:-200px;right:-100px;}
+.orb-2{width:500px;height:500px;background:rgba(0,229,255,0.08);bottom:-150px;left:-100px;}
+.orb-3{width:300px;height:300px;background:rgba(255,225,53,0.06);top:40%;left:40%;}
+
+/* Floating particles */
+.particle{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) scale(1);opacity:0.8;}
+  100%{transform:translateY(-100vh) scale(0.3);opacity:0;}
+}
+
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;color:var(--accent2);letter-spacing:0.25em;
+  text-transform:uppercase;margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;
+}
+.hero-eyebrow::before{
+  content:'';width:40px;height:1px;background:var(--accent2);
+}
+.hero-title{
+  font-family:'Bebas Neue',cursive;
+  font-size:clamp(4rem,13vw,11rem);
+  line-height:0.88;
+  letter-spacing:0.02em;
+  margin-bottom:20px;
+  opacity:0;
+}
+.hero-title .line-1{display:block;color:var(--text);}
+.hero-title .line-2{
+  display:block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:200%;
+  animation:gradShift 4s ease infinite;
+}
+@keyframes gradShift{0%,100%{background-position:0%}50%{background-position:100%}}
+
+.hero-sub{
+  font-size:1.1rem;color:var(--muted);
+  max-width:480px;line-height:1.7;margin-bottom:40px;
+  font-weight:500;opacity:0;
+}
+.hero-sub span{color:var(--accent2);}
+
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;}
+.btn-primary{
+  padding:14px 36px;
+  background:var(--accent);color:#fff;border:none;
+  font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;
+  letter-spacing:0.08em;cursor:pointer;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:background 0.2s,transform 0.2s,box-shadow 0.2s;
+  text-decoration:none;display:inline-block;
+}
+.btn-primary:hover{background:#ff1455;transform:translateY(-3px);box-shadow:0 12px 30px rgba(255,45,107,0.4);}
+.btn-secondary{
+  padding:14px 36px;
+  background:transparent;color:var(--text);
+  border:1px solid rgba(255,255,255,0.2);
+  font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;
+  letter-spacing:0.08em;cursor:pointer;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:all 0.2s;text-decoration:none;display:inline-block;
+}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--accent2);transform:translateY(-3px);}
+
+/* Stats row */
+.hero-stats{
+  display:flex;gap:40px;margin-top:60px;
+  padding-top:40px;border-top:1px solid var(--border);
+  opacity:0;flex-wrap:wrap;
+}
+.hero-stat-val{
+  font-family:'Bebas Neue',cursive;font-size:2.5rem;
+  color:var(--accent);letter-spacing:0.05em;
+}
+.hero-stat-label{font-size:0.75rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-top:2px;}
+
+/* Scrolling game ticker */
+.ticker-wrap{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--accent);height:36px;
+  overflow:hidden;display:flex;align-items:center;
+}
+.ticker-inner{
+  display:flex;gap:0;white-space:nowrap;
+  animation:ticker 20s linear infinite;
+}
+.ticker-item{
+  font-family:'Bebas Neue',cursive;font-size:0.9rem;
+  letter-spacing:0.15em;color:#fff;padding:0 32px;
+  display:flex;align-items:center;gap:16px;
+}
+.ticker-item::after{content:'◆';color:rgba(255,255,255,0.4);font-size:0.5rem;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ═══════════════════════════════════════════
+   SECTION COMMONS
+═══════════════════════════════════════════ */
+section{padding:100px 8vw;}
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--accent);
+  letter-spacing:0.25em;text-transform:uppercase;
+  margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.section-eyebrow::before{content:'';width:30px;height:1px;background:var(--accent);}
+.section-title{
+  font-family:'Bebas Neue',cursive;
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  line-height:0.9;letter-spacing:0.03em;
+  margin-bottom:16px;
+}
+.section-sub{
+  color:var(--muted);font-size:1rem;
+  max-width:500px;line-height:1.7;margin-bottom:60px;
+}
+
+/* ═══════════════════════════════════════════
+   GAMES SECTION
+═══════════════════════════════════════════ */
+#games{background:var(--bg2);}
+.games-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+}
+@media(max-width:900px){.games-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.games-grid{grid-template-columns:1fr;}}
+
+.game-card{
+  position:relative;
+  background:var(--surface);
+  padding:40px 32px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  opacity:0;transform:translateY(40px);
+  border:1px solid var(--border);
+}
+.game-card:hover{transform:translateY(-6px) scale(1.01);z-index:2;}
+.game-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,45,107,0.08),transparent);
+  opacity:0;transition:opacity 0.4s;
+}
+.game-card:hover::before{opacity:1;}
+
+/* Card accent bar */
+.game-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:3px;transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s ease;
+}
+.game-card:hover::after{transform:scaleX(1);}
+.game-card.c1::after{background:linear-gradient(90deg,#00ff88,#00cc66);}
+.game-card.c2::after{background:linear-gradient(90deg,#f0c040,#e0a030);}
+.game-card.c3::after{background:linear-gradient(90deg,#a78bfa,#60a5fa);}
+.game-card.c4::after{background:linear-gradient(90deg,#4ade80,#22c55e);}
+.game-card.c5::after{background:linear-gradient(90deg,#f59e0b,#d97706);}
+.game-card.c6::after{background:linear-gradient(90deg,#00c8ff,#0080ff);}
+
+.game-num{
+  font-family:'Bebas Neue',cursive;
+  font-size:5rem;color:rgba(255,255,255,0.04);
+  position:absolute;top:16px;right:20px;
+  line-height:1;letter-spacing:-0.02em;
+  pointer-events:none;
+  transition:color 0.4s;
+}
+.game-card:hover .game-num{color:rgba(255,255,255,0.08);}
+.game-icon{font-size:2.8rem;margin-bottom:20px;display:block;
+  transition:transform 0.4s;
+}
+.game-card:hover .game-icon{transform:scale(1.2) rotate(-5deg);}
+.game-name{
+  font-family:'Bebas Neue',cursive;
+  font-size:1.8rem;letter-spacing:0.05em;
+  margin-bottom:8px;
+}
+.game-desc{
+  font-size:0.85rem;color:var(--muted);line-height:1.6;
+  margin-bottom:20px;
+}
+.game-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;}
+.game-tag{
+  font-size:0.6rem;padding:4px 10px;
+  border:1px solid var(--border);color:var(--muted);
+  letter-spacing:0.08em;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;
+}
+.play-link{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:0.8rem;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--accent2);
+  text-decoration:none;
+  transition:gap 0.3s;
+}
+.play-link:hover{gap:14px;}
+.play-link .arrow{font-size:1rem;}
+
+/* Featured card */
+.game-card.featured{
+  grid-column:span 2;
+  padding:48px 40px;
+  background:linear-gradient(135deg,#11142a,#0d1030);
+}
+@media(max-width:560px){.game-card.featured{grid-column:span 1;}}
+.game-card.featured .game-icon{font-size:4rem;}
+.game-card.featured .game-name{font-size:2.8rem;}
+
+/* ═══════════════════════════════════════════
+   GAME MODAL (FULLSCREEN PLAYER)
+═══════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,0.95);
+  display:none;flex-direction:column;
+  opacity:0;
+}
+.modal-overlay.open{display:flex;}
+.modal-header{
+  height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:rgba(13,15,28,0.95);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.modal-title{
+  font-family:'Bebas Neue',cursive;
+  font-size:1.3rem;letter-spacing:0.1em;color:var(--accent);
+}
+.modal-close{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,45,107,0.15);border:1px solid rgba(255,45,107,0.3);
+  color:var(--accent);font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s,transform 0.2s;
+}
+.modal-close:hover{background:var(--accent);color:#fff;transform:rotate(90deg);}
+.modal-body{flex:1;overflow:hidden;position:relative;}
+.modal-body iframe{
+  width:100%;height:100%;border:none;display:block;
+}
+.modal-loading{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;background:var(--bg);
+}
+.loading-ring{
+  width:48px;height:48px;
+  border:3px solid rgba(255,45,107,0.15);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted);letter-spacing:0.15em;}
+
+/* ═══════════════════════════════════════════
+   FEATURES SECTION
+═══════════════════════════════════════════ */
+#features{position:relative;overflow:hidden;}
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;
+}
+@media(max-width:700px){.features-grid{grid-template-columns:1fr;}}
+.feat-card{
+  padding:36px 28px;
+  background:var(--surface);border:1px solid var(--border);
+  opacity:0;transform:translateY(30px);
+  transition:border-color 0.3s;
+}
+.feat-card:hover{border-color:rgba(255,45,107,0.3);}
+.feat-icon{font-size:2rem;margin-bottom:16px;display:block;}
+.feat-title{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:0.05em;margin-bottom:8px;}
+.feat-desc{font-size:0.85rem;color:var(--muted);line-height:1.7;}
+
+/* ═══════════════════════════════════════════
+   JS CONCEPTS SECTION
+═══════════════════════════════════════════ */
+#concepts{background:var(--bg2);}
+.concepts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+@media(max-width:800px){.concepts-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.concepts-grid{grid-template-columns:1fr;}}
+
+.concept-card{
+  padding:28px 24px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  opacity:0;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.concept-card:hover{border-color:var(--accent2);transform:translateY(-4px);}
+.concept-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--accent);
+  letter-spacing:0.15em;margin-bottom:12px;
+}
+.concept-name{font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:0.05em;margin-bottom:6px;color:var(--accent2);}
+.concept-desc{font-size:0.8rem;color:var(--muted);line-height:1.6;}
+.concept-games{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px;}
+.cg-tag{font-size:0.6rem;padding:2px 8px;background:rgba(0,229,255,0.07);color:var(--accent2);font-family:'JetBrains Mono',monospace;}
+
+/* ═══════════════════════════════════════════
+   CTA SECTION
+═══════════════════════════════════════════ */
+#cta{
+  text-align:center;padding:120px 8vw;
+  position:relative;overflow:hidden;
+}
+.cta-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,45,107,0.08),transparent 70%);
+  pointer-events:none;
+}
+.cta-title{
+  font-family:'Bebas Neue',cursive;
+  font-size:clamp(3rem,10vw,7rem);
+  line-height:0.9;letter-spacing:0.03em;
+  margin-bottom:24px;opacity:0;
+}
+.cta-title span{color:var(--accent);}
+.cta-sub{color:var(--muted);font-size:1rem;margin-bottom:40px;opacity:0;}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{
+  padding:40px 8vw;
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+}
+.footer-logo{font-family:'Bebas Neue',cursive;font-size:1.4rem;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.footer-links{display:flex;gap:24px;}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;transition:color 0.2s;}
+.footer-links a:hover{color:var(--text);}
+.footer-copy{font-size:0.75rem;color:var(--muted);letter-spacing:0.08em;}
+
+/* ═══════════════════════════════════════════
+   SCROLL PROGRESS BAR
+═══════════════════════════════════════════ */
+#scrollBar{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:600;width:0%;transition:width 0.1s;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE NAV
+═══════════════════════════════════════════ */
+@media(max-width:768px){
+  .nav-links,.nav-cta{display:none;}
+  .nav-hamburger{display:flex;}
+  .hero-stats{gap:24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="noise"></div>
+<div id="scrollBar"></div>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="scrollToTop()">ARCADEVERSE</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#games">Games</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#concepts">JS Concepts</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">PLAY NOW</button>
+  <div class="nav-hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="home">
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-eyebrow" id="heroEyebrow">Built with pure HTML · CSS · JavaScript</div>
+
+  <h1 class="hero-title" id="heroTitle">
+    <span class="line-1">WELCOME TO</span>
+    <span class="line-2">ARCADEVERSE</span>
+  </h1>
+
+  <p class="hero-sub" id="heroSub">
+    6 fully playable browser games — each one showcasing
+    <span>DOM manipulation</span>, <span>HOFs</span>, <span>Promises</span>,
+    <span>Async/Await</span>, <span>Event Loop</span> & <span>GSAP</span>.
+  </p>
+
+  <div class="hero-btns" id="heroBtns">
+    <a href="#games" class="btn-primary">🎮 PLAY GAMES</a>
+    <a href="#concepts" class="btn-secondary">📚 JS CONCEPTS</a>
+  </div>
+
+  <div class="hero-stats" id="heroStats">
+    <div>
+      <div class="hero-stat-val" id="counterGames">0</div>
+      <div class="hero-stat-label">Playable Games</div>
+    </div>
+    <div>
+      <div class="hero-stat-val" id="counterConcepts">0</div>
+      <div class="hero-stat-label">JS Concepts</div>
+    </div>
+    <div>
+      <div class="hero-stat-val" id="counterLines">0</div>
+      <div class="hero-stat-label">Lines of Code</div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker"></div>
+  </div>
+</section>
+
+<!-- ═══════════ GAMES ═══════════ -->
+<section id="games">
+  <div class="section-eyebrow">Select Your Game</div>
+  <h2 class="section-title">CHOOSE & PLAY</h2>
+  <p class="section-sub">Click any game to launch it in fullscreen. All games run entirely in your browser — no downloads, no installs.</p>
+
+  <div class="games-grid">
+
+    <div class="game-card c1 featured" onclick="openGame('snake','🐍 Snake Game','game1-snake.html')">
+      <div class="game-num">01</div>
+      <span class="game-icon">🐍</span>
+      <div class="game-name">Snake Game</div>
+      <p class="game-desc">Guide the snake, eat food, grow longer. Don't hit the walls or yourself! Choose your speed and survive as long as possible.</p>
+      <div class="game-tags">
+        <span class="game-tag">setInterval</span>
+        <span class="game-tag">HOF Map/Filter</span>
+        <span class="game-tag">Promises</span>
+        <span class="game-tag">DOM</span>
+        <span class="game-tag">GSAP</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('snake','🐍 Snake Game','game1-snake.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="game-card c2" onclick="openGame('2048','🧩 2048 Puzzle','game2-2048.html')">
+      <div class="game-num">02</div>
+      <span class="game-icon">🧩</span>
+      <div class="game-name">2048 Puzzle</div>
+      <p class="game-desc">Slide tiles, merge numbers, reach 2048. A classic strategy puzzle with smooth animations.</p>
+      <div class="game-tags">
+        <span class="game-tag">HOF Reduce</span>
+        <span class="game-tag">Async/Await</span>
+        <span class="game-tag">DOM</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('2048','🧩 2048 Puzzle','game2-2048.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="game-card c3" onclick="openGame('typing','⌨️ Typing Speed Test','game3-typing.html')">
+      <div class="game-num">03</div>
+      <span class="game-icon">⌨️</span>
+      <div class="game-name">Typing Speed</div>
+      <p class="game-desc">Test your WPM! Type quotes as fast and accurately as you can before the timer runs out.</p>
+      <div class="game-tags">
+        <span class="game-tag">Async Fetch</span>
+        <span class="game-tag">Callbacks</span>
+        <span class="game-tag">Event Loop</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('typing','⌨️ Typing Speed Test','game3-typing.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="game-card c4" onclick="openGame('mole','🎯 Whack-a-Mole','game4-whackamole.html')">
+      <div class="game-num">04</div>
+      <span class="game-icon">🎯</span>
+      <div class="game-name">Whack-a-Mole</div>
+      <p class="game-desc">Smash the moles before they disappear! Hit bonus golden moles for extra points.</p>
+      <div class="game-tags">
+        <span class="game-tag">Promises</span>
+        <span class="game-tag">setTimeout</span>
+        <span class="game-tag">GSAP</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('mole','🎯 Whack-a-Mole','game4-whackamole.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="game-card c5" onclick="openGame('blackjack','🃏 Blackjack','game5-blackjack.html')">
+      <div class="game-num">05</div>
+      <span class="game-icon">🃏</span>
+      <div class="game-name">Blackjack</div>
+      <p class="game-desc">Beat the dealer to 21. Hit, Stand, or Double Down. Place your chips and test your luck.</p>
+      <div class="game-tags">
+        <span class="game-tag">HOF FlatMap</span>
+        <span class="game-tag">Async/Await</span>
+        <span class="game-tag">Callbacks</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('blackjack','🃏 Blackjack','game5-blackjack.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="game-card c6" onclick="openGame('asteroids','🌌 Asteroid Shooter','game6-asteroids.html')">
+      <div class="game-num">06</div>
+      <span class="game-icon">🌌</span>
+      <div class="game-name">Asteroid Shooter</div>
+      <p class="game-desc">Pilot your spaceship, destroy asteroids, survive waves. Asteroids split when hit!</p>
+      <div class="game-tags">
+        <span class="game-tag">rAF Loop</span>
+        <span class="game-tag">HOF Filter</span>
+        <span class="game-tag">Promises</span>
+      </div>
+      <a class="play-link" onclick="event.stopPropagation();openGame('asteroids','🌌 Asteroid Shooter','game6-asteroids.html')">
+        PLAY NOW <span class="arrow">→</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section id="features">
+  <div class="section-eyebrow">Why This Site?</div>
+  <h2 class="section-title">BUILT WITH<br>PURE JS</h2>
+  <p class="section-sub">Every game demonstrates real JavaScript concepts you've learned. No frameworks, no libraries except GSAP for animations.</p>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-icon">⚡</span>
+      <div class="feat-title">Zero Frameworks</div>
+      <p class="feat-desc">100% Vanilla JavaScript. Every line of code is written from scratch to demonstrate core JS concepts.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🎬</span>
+      <div class="feat-title">GSAP Animations</div>
+      <p class="feat-desc">Professional-grade animations using GSAP — smooth entrances, bounces, staggered reveals, and scroll triggers.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔄</span>
+      <div class="feat-title">Async JavaScript</div>
+      <p class="feat-desc">Promises, async/await, the Event Loop — all visible in action across every game's logic and timing.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🧩</span>
+      <div class="feat-title">HOF Everywhere</div>
+      <p class="feat-desc">map, filter, reduce, flatMap, forEach — Higher Order Functions are the backbone of every game's data logic.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🖱️</span>
+      <div class="feat-title">DOM Manipulation</div>
+      <p class="feat-desc">Dynamic element creation, real-time updates, event listeners — the DOM is the canvas for every game.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📱</span>
+      <div class="feat-title">Mobile Friendly</div>
+      <p class="feat-desc">Touch controls and responsive layouts so every game works on phones, tablets, and desktops.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ JS CONCEPTS ═══════════ -->
+<section id="concepts">
+  <div class="section-eyebrow">Learning Goals</div>
+  <h2 class="section-title">JS CONCEPTS<br>IN ACTION</h2>
+  <p class="section-sub">Each concept you've studied appears naturally across all games. Here's exactly where each one lives.</p>
+
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="concept-num">// 01</div>
+      <div class="concept-name">DOM Manipulation</div>
+      <p class="concept-desc">Creating, updating, and removing elements dynamically without page reload.</p>
+      <div class="concept-games">
+        <span class="cg-tag">All Games</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 02</div>
+      <div class="concept-name">HOF</div>
+      <p class="concept-desc">map, filter, reduce, flatMap — used to generate decks, shuffle arrays, filter collisions.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Snake</span><span class="cg-tag">2048</span><span class="cg-tag">Blackjack</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 03</div>
+      <div class="concept-name">Callbacks</div>
+      <p class="concept-desc">Event listeners on buttons, cards, keys — every interaction is callback-driven.</p>
+      <div class="concept-games">
+        <span class="cg-tag">All Games</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 04</div>
+      <div class="concept-name">Event Loop</div>
+      <p class="concept-desc">setInterval game ticks, setTimeout delays, requestAnimationFrame render loops.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Snake</span><span class="cg-tag">Asteroids</span><span class="cg-tag">Typing</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 05</div>
+      <div class="concept-name">Promises</div>
+      <p class="concept-desc">new Promise() for delays — flipping unmatched cards back, dealer reveal, mole scheduling.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Memory</span><span class="cg-tag">Blackjack</span><span class="cg-tag">Mole</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 06</div>
+      <div class="concept-name">Async / Await</div>
+      <p class="concept-desc">async functions that await Promises — sequential dealer draws, fetch simulations.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Blackjack</span><span class="cg-tag">Typing</span><span class="cg-tag">2048</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 07</div>
+      <div class="concept-name">GSAP</div>
+      <p class="concept-desc">Timelines, ScrollTrigger, stagger, ease — every animation is GSAP-powered.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Landing Page</span><span class="cg-tag">All Games</span>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-num">// 08</div>
+      <div class="concept-name">Sync vs Async</div>
+      <p class="concept-desc">Game renders are synchronous; network/timing operations are async — both shown clearly.</p>
+      <div class="concept-games">
+        <span class="cg-tag">Typing</span><span class="cg-tag">Snake</span><span class="cg-tag">Asteroids</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <h2 class="cta-title" id="ctaTitle">READY TO<br><span>PLAY?</span></h2>
+  <p class="cta-sub" id="ctaSub">6 games. Infinite fun. All built with the JS you learned.</p>
+  <div style="opacity:0" id="ctaBtns">
+    <a href="#games" class="btn-primary" style="font-size:1.1rem;padding:16px 44px;">🎮 START PLAYING</a>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="footer-logo">ARCADEVERSE</div>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#games">Games</a>
+    <a href="#concepts">Concepts</a>
+  </div>
+  <div class="footer-copy">Built with HTML · CSS · JavaScript · GSAP</div>
+</footer>
+
+<!-- ═══════════ GAME MODAL ═══════════ -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal-header">
+    <div class="modal-title" id="modalTitle">GAME</div>
+    <button class="modal-close" id="modalClose">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="modal-loading" id="modalLoading">
+      <div class="loading-ring"></div>
+      <div class="loading-text">LOADING GAME...</div>
+    </div>
+    <iframe id="gameFrame" src="" title="Game" style="opacity:0"></iframe>
+  </div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ─── CURSOR ──────────────────────────── */
+const cur=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCursor(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.game-card,.play-link').forEach(el=>{
+  el.addEventListener('mouseenter',()=>gsap.to(ring,{scale:1.8,opacity:1,duration:0.3}));
+  el.addEventListener('mouseleave',()=>gsap.to(ring,{scale:1,opacity:0.6,duration:0.3}));
+});
+
+/* ─── SCROLL PROGRESS ─────────────────── */
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('scrollBar').style.width=pct+'%';
+});
+
+/* ─── NAVBAR ENTRANCE ─────────────────── */
+gsap.to('nav',{opacity:1,duration:0.8,delay:0.2,ease:'power2.out'});
+
+/* ─── HERO ANIMATIONS ─────────────────── */
+const heroTL=gsap.timeline({delay:0.5,defaults:{ease:'power3.out'}});
+heroTL
+  .to('#heroEyebrow',{opacity:1,x:0,duration:0.7})
+  .to('#heroTitle',{opacity:1,y:0,duration:0.9},'-=0.3')
+  .to('#heroSub',{opacity:1,y:0,duration:0.7},'-=0.4')
+  .to('#heroBtns',{opacity:1,y:0,duration:0.6},'-=0.3')
+  .to('#heroStats',{opacity:1,y:0,duration:0.6},'-=0.2');
+
+/* ─── COUNTER ANIMATION ───────────────── */
+function animateCounter(id,target,suffix=''){
+  const el=document.getElementById(id);
+  let start=0;
+  const step=()=>{
+    start+=Math.ceil(target/60);
+    if(start>=target){el.textContent=target+suffix;return;}
+    el.textContent=start+suffix;
+    requestAnimationFrame(step);
+  };
+  setTimeout(step,1200);
+}
+animateCounter('counterGames',6);
+animateCounter('counterConcepts',8);
+animateCounter('counterLines',1400,'+');
+
+/* ─── TICKER ─────────────────────────── */
+const tickerItems=['🐍 SNAKE GAME','🧩 2048 PUZZLE','⌨️ TYPING TEST','🎯 WHACK-A-MOLE','🃏 BLACKJACK','🌌 ASTEROID SHOOTER'];
+const ticker=document.getElementById('ticker');
+const doubled=[...tickerItems,...tickerItems,...tickerItems,...tickerItems];
+ticker.innerHTML=doubled.map(t=>`<span class="ticker-item">${t}</span>`).join('');
+
+/* ─── FLOATING PARTICLES ─────────────── */
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*4+2;
+  const colors=['rgba(255,45,107,0.6)','rgba(0,229,255,0.5)','rgba(255,225,53,0.5)','rgba(167,139,250,0.5)'];
+  p.style.cssText=`
+    width:${size}px;height:${size}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    left:${Math.random()*100}%;
+    bottom:${Math.random()*30}%;
+    animation-duration:${8+Math.random()*12}s;
+    animation-delay:${Math.random()*8}s;
+  `;
+  document.getElementById('home').appendChild(p);
+}
+
+/* ─── SCROLL ANIMATIONS ──────────────── */
+// Game cards
+gsap.utils.toArray('.game-card').forEach((card,i)=>{
+  gsap.to(card,{
+    opacity:1,y:0,duration:0.7,delay:i*0.08,ease:'power3.out',
+    scrollTrigger:{trigger:card,start:'top 88%'}
+  });
+});
+
+// Feature cards
+gsap.utils.toArray('.feat-card').forEach((card,i)=>{
+  gsap.to(card,{
+    opacity:1,y:0,duration:0.6,delay:i*0.1,
+    scrollTrigger:{trigger:card,start:'top 88%'}
+  });
+});
+
+// Concept cards
+gsap.utils.toArray('.concept-card').forEach((card,i)=>{
+  gsap.to(card,{
+    opacity:1,duration:0.5,delay:i*0.06,
+    scrollTrigger:{trigger:card,start:'top 90%'}
+  });
+});
+
+// Section titles
+gsap.utils.toArray('.section-title').forEach(el=>{
+  gsap.from(el,{y:30,opacity:0,duration:0.8,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 85%'}});
+});
+
+// CTA
+gsap.to('#ctaTitle',{opacity:1,y:0,duration:1,ease:'power3.out',
+  scrollTrigger:{trigger:'#ctaTitle',start:'top 80%'}});
+gsap.to('#ctaSub',{opacity:1,duration:0.7,delay:0.2,
+  scrollTrigger:{trigger:'#ctaSub',start:'top 85%'}});
+gsap.to('#ctaBtns',{opacity:1,y:0,duration:0.7,delay:0.3,
+  scrollTrigger:{trigger:'#ctaBtns',start:'top 85%'}});
+
+/* ─── PARALLAX ORBS ──────────────────── */
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  document.querySelector('.orb-1').style.transform=`translateY(${y*0.15}px)`;
+  document.querySelector('.orb-2').style.transform=`translateY(${-y*0.1}px)`;
+});
+
+/* ─── GAME MODAL ─────────────────────── */
+const gameData = {
+  snake:      {src:'game1-snake.html'},
+  '2048':     {src:'game2-2048.html'},
+  typing:     {src:'game3-typing.html'},
+  mole:       {src:'game4-whackamole.html'},
+  blackjack:  {src:'game5-blackjack.html'},
+  asteroids:  {src:'game6-asteroids.html'},
+};
+
+function openGame(id, title, src) {
+  const modal = document.getElementById('gameModal');
+  const frame = document.getElementById('gameFrame');
+  const loading = document.getElementById('modalLoading');
+  document.getElementById('modalTitle').textContent = title;
+
+  frame.style.opacity='0';
+  loading.style.display='flex';
+  frame.src = src;
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+
+  gsap.to(modal,{opacity:1,duration:0.4,ease:'power2.out'});
+
+  frame.onload=()=>{
+    loading.style.display='none';
+    gsap.to(frame,{opacity:1,duration:0.4});
+  };
+}
+
+document.getElementById('modalClose').onclick=()=>{
+  const modal=document.getElementById('gameModal');
+  gsap.to(modal,{opacity:0,duration:0.3,onComplete:()=>{
+    modal.classList.remove('open');
+    document.getElementById('gameFrame').src='';
+    document.body.style.overflow='';
+  }});
+};
+
+// Close on Escape
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.getElementById('modalClose').click();
+});
+
+/* ─── NAVBAR SCROLL EFFECT ───────────── */
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('navbar');
+  if(window.scrollY>50){
+    nav.style.background='rgba(7,8,15,0.95)';
+  } else {
+    nav.style.background='rgba(7,8,15,0.7)';
+  }
+});
+
+/* ─── SCROLL TO TOP ──────────────────── */
+function scrollToTop(){window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ─── MOBILE NAV ─────────────────────── */
+document.getElementById('hamburger').onclick=function(){
+  this.classList.toggle('open');
+};
+
+/* ─── SMOOTH NAV LINK CLICK ──────────── */
+document.querySelectorAll('.nav-links a').forEach(link=>{
+  link.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(link.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+/* ─── GSAP HOVER ON GAME CARDS ───────── */
+document.querySelectorAll('.game-card').forEach(card=>{
+  card.addEventListener('mouseenter',()=>{
+    gsap.to(card.querySelector('.game-icon'),{rotation:-10,scale:1.3,duration:0.4,ease:'back.out(2)'});
+  });
+  card.addEventListener('mouseleave',()=>{
+    gsap.to(card.querySelector('.game-icon'),{rotation:0,scale:1,duration:0.3});
+  });
+});
+</script>
+</body>
+</html>
